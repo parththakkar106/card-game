@@ -206,7 +206,18 @@ export function Table({ state, send }) {
   };
 
   const onDrop = (card, zone, el) => moveTo(card, zoneValue(zone), el);
-  const onTap = (card) => setSelected((s) => (s === card ? null : card));
+  // With a card selected, a tap on a card in another group moves the selected
+  // card into that group. Cards overlap, so a tap on a group almost always
+  // lands on one of its cards.
+  const onTap = (card) => {
+    const to = where(card);
+    if (mine && selected !== null && selected !== card && to !== "hand" && to !== where(selected)) {
+      moveTo(selected, to, null);
+      setSelected(null);
+      return;
+    }
+    setSelected((s) => (s === card ? null : card));
+  };
   const tapZone = (to) => (e) => {
     if (selected === null || e.target.closest("[data-card]")) return;
     moveTo(selected, to, null);

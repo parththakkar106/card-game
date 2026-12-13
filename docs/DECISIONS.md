@@ -6,8 +6,11 @@ it here first, then update the other docs.
 
 ## Rules
 
-**D-1. One to three standard decks, no jokers.** The host picks the deck count
-in the lobby. Jokers come later as a lobby option.
+**D-1. One to five standard decks, no jokers.** The host picks the deck count
+in the lobby. When players join or the host deals more cards, the lobby adds
+decks until half the cards stay in the pile. It never removes decks. Reason:
+10 players with 13 cards each need 5 decks. Jokers come later as a lobby
+option.
 
 **D-2. Thirteen cards each, and the host picks 7 to 15.** The lobby refuses to
 start unless at least half the cards stay in the draw pile. Reason: a short

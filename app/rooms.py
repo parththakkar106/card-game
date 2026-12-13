@@ -118,6 +118,7 @@ def connect(room: dict, gid: str, name: str, now: float) -> list:
     if i is None and room["phase"] == "lobby" and len(room["seats"]) < engine.MAX_PLAYERS:
         room["seats"].append({"gid": gid, "name": name, "host": not room["seats"],
                               "ready": False, "online": True, "gone_at": None, "reacted": 0.0})
+        _fit_decks(room)
     elif i is None:
         room["watchers"][gid] = name
     else:
@@ -214,6 +215,9 @@ def _lobby(room: dict, i: int, msg: dict, now: float) -> list:
         # Nobody starts a game with settings they did not see.
         for s in room["seats"]:
             s["ready"] = False
+        # A host who picks the deck count keeps it. Other changes may add decks.
+        if "decks" not in msg:
+            _fit_decks(room)
         return [("room", None)]
     if kind == "start":
         if any(not s["ready"] for s in room["seats"] if not s["host"]):
@@ -225,6 +229,22 @@ def _lobby(room: dict, i: int, msg: dict, now: float) -> list:
         _start_turn(room, now)
         return [("snapshots", None)]
     raise engine.Illegal("That isn't possible in the lobby.")
+
+
+def _fit_decks(room: dict) -> None:
+    """Add decks when the players and hand size need more cards.
+
+    This only adds decks, so a host who picked more keeps them. If even the
+    most decks are too few, the setting stays, and the Start button explains.
+    A change clears every ready flag, like a host's change.
+    """
+    settings = room["settings"]
+    need = engine.decks_needed(settings["hand"], len(room["seats"]))
+    if need is None or need <= settings["decks"]:
+        return
+    settings["decks"] = need
+    for s in room["seats"]:
+        s["ready"] = False
 
 
 def _rematch(room: dict) -> list:
@@ -241,6 +261,7 @@ def _rematch(room: dict) -> list:
                                   "ready": False, "online": True, "gone_at": None, "reacted": 0.0})
             del room["watchers"][gid]
     _fix_host(room)
+    _fit_decks(room)
     room["phase"], room["game"], room["deadline"] = "lobby", None, None
     return [("snapshots", None)]
 

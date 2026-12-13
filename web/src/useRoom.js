@@ -9,7 +9,8 @@ function reduce(s, msg) {
   const g = s.game;
   switch (msg.type) {
     case "snapshot":
-      return { ...s, room: msg.room, game: msg.game, seconds: msg.seconds, error: null, closed: null };
+      // A snapshot starts a game or a rematch, so drop the marks from the last one.
+      return { ...s, room: msg.room, game: msg.game, seconds: msg.seconds, error: null, closed: null, last: null, drew: null, fly: null };
     case "room":
       return { ...s, room: msg, error: null };
     case "moved": {

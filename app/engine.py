@@ -17,7 +17,7 @@ import random
 
 SUITS = "SHDC"
 
-DECKS = (1, 2, 3)
+DECKS = (1, 2, 3, 4, 5)
 HAND_SIZES = range(7, 16)
 TIMERS = (30, 60, 90, 0)  # 0 means no limit.
 DEFAULTS = {"decks": 1, "hand": 13, "timer": 60}
@@ -118,11 +118,16 @@ def check_settings(settings: dict, players: int) -> str | None:
     if not MIN_PLAYERS <= players <= MAX_PLAYERS:
         return f"A game needs {MIN_PLAYERS} to {MAX_PLAYERS} players."
     if players * hand > decks * 52 // 2:
-        need = next((d for d in DECKS if players * hand <= d * 52 // 2), None)
+        need = decks_needed(hand, players)
         if need:
             return f"Deal fewer cards or use {need} decks, so half the cards stay in the draw pile."
         return "Deal fewer cards, so half the cards stay in the draw pile."
     return None
+
+
+def decks_needed(hand: int, players: int) -> int | None:
+    """Return the fewest decks that keep half the cards in the pile, or None."""
+    return next((d for d in DECKS if players * hand <= d * 52 // 2), None)
 
 
 # ---------- Game state ----------
