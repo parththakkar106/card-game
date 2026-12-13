@@ -46,6 +46,22 @@ try {
   assert.equal(await hand.count(), 13);
 
   await place();
+  // A tap on a group's card moves the selected card into that group.
+  const group = ann.locator(".table .group[data-gid]");
+  await hand.first().click();
+  await ann.locator(`.table [data-card="${card}"]`).click();
+  await bo.waitForSelector(".table .group[data-gid] [data-card] + [data-card]");
+  // A drag onto the group joins it while the page is scrolled.
+  await ann.setViewportSize({ width: 1100, height: 450 });
+  await ann.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  const from = await hand.first().boundingBox();
+  const to = await group.boundingBox();
+  await ann.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await ann.mouse.down();
+  await ann.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
+  await ann.mouse.up();
+  await bo.waitForFunction(() => document.querySelectorAll(".table .group[data-gid] [data-card]").length === 3);
+  assert.equal(await group.count(), 1);
   await ann.click("button:has-text('Draw')");
   // A draw reverts the table, returns the card, and adds one from the pile.
   await bo.waitForSelector(".seat.turn >> text=Bo (you)");

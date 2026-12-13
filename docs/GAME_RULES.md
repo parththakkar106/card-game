@@ -5,7 +5,8 @@ disagree, the code is wrong or this page is out of date. Fix one of them.
 
 ## Setup
 
-- The game uses 1 to 3 standard 52-card decks, shuffled together.
+- The game uses 1 to 5 standard 52-card decks, shuffled together. The lobby
+  adds decks when the players and hand size need more cards.
 - Each player gets 7 to 15 cards. The default is 13.
 - At least half the cards must stay in the draw pile after the deal.
 - Seat 0 plays first, then turns go around the table in seat order.

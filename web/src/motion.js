@@ -93,26 +93,43 @@ export function makeDraggable(el, { onPress, onDrop, onClick }) {
     type: "x,y",
     zIndexBoost: true,
     minimumMovement: 6,
+    // Scroll the page when a card nears its edge, so a phone held sideways can
+    // reach a table that is off screen.
+    autoScroll: 1,
     onPress,
     onDrag() {
-      highlight(dropAt(this.pointerX, this.pointerY, el));
+      highlight(dropAt(this, el));
     },
     onDragEnd() {
       highlight(null);
-      onDrop(dropAt(this.pointerX, this.pointerY, el));
+      onDrop(dropAt(this, el));
     },
     onClick,
   });
   return () => d.kill();
 }
 
-function dropAt(x, y, dragged) {
-  for (const el of document.elementsFromPoint(x, y)) {
+// Return the drop zone for a drag. Draggable reports the pointer in page
+// coordinates, and `elementsFromPoint` takes viewport coordinates, so subtract
+// the scroll first. Without this, a drop on a scrolled page hits the wrong spot.
+function dropAt(drag, dragged) {
+  let zone = null;
+  for (const el of document.elementsFromPoint(drag.pointerX - scrollX, drag.pointerY - scrollY)) {
     if (dragged.contains(el)) continue;
-    const zone = el.closest("[data-drop]");
-    if (zone) return zone;
+    zone = el.closest("[data-drop]");
+    if (zone) break;
   }
-  return null;
+  if (zone && zone.dataset.drop !== "new") return zone;
+  // The pointer is on empty felt or outside every zone. If the card itself
+  // covers a group, join that group, because the player sees the card on it.
+  const r = dragged.getBoundingClientRect();
+  let most = 0.3 * r.width * r.height;
+  for (const g of document.querySelectorAll(".group[data-gid][data-drop]")) {
+    const b = g.getBoundingClientRect();
+    const area = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)) * Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top));
+    if (area > most) [most, zone] = [area, g];
+  }
+  return zone;
 }
 
 function highlight(zone) {

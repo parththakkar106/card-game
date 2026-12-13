@@ -105,3 +105,22 @@ def test_socket_game_flow():
             assert turn["type"] == "turn" and turn["table"] == [] and "drew" not in turn
     assert a.get("/healthz").status_code == 200
     rooms.rooms.pop(code)
+
+
+def test_lobby_adds_decks_for_more_players():
+    room = lobby(2)
+    assert room["settings"]["decks"] == 1
+    for i in range(2, 4):
+        rooms.connect(room, f"g{i}", f"P{i}", 0)
+    # 4 players x 13 cards = 52, which needs 2 decks to keep half in the pile.
+    assert room["settings"]["decks"] == 2
+    rooms.handle(room, "g0", {"type": "settings", "hand": 7}, 0)
+    assert room["settings"]["decks"] == 2  # never removes decks
+    rooms.handle(room, "g0", {"type": "settings", "decks": 1}, 0)
+    assert room["settings"]["decks"] == 1  # the host's pick stands
+    for i in range(4, 10):
+        rooms.connect(room, f"g{i}", f"P{i}", 0)
+    rooms.handle(room, "g0", {"type": "settings", "hand": 13}, 0)
+    assert room["settings"]["decks"] == 5
+    start(room)
+    assert len(room["game"]["pile"]) == 130

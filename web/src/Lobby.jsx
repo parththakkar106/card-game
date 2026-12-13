@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const DECKS = [1, 2, 3];
+const DECKS = [1, 2, 3, 4, 5];
 const HANDS = [7, 8, 9, 10, 11, 12, 13, 14, 15];
 const TIMERS = [30, 60, 90, 0];
 
